@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= book ? '编辑书籍' : '新增书籍' %></title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/front.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>书籍管理系统</strong>
+    <a class="btn btn-sm" href="/books">返回列表</a>
+  </header>
+
+  <main class="container narrow">
+    <section class="panel">
+      <h2><%= book ? '编辑书籍' : '新增书籍' %></h2>
+
+      <% if (error) { %>
+        <p class="error"><%= error %></p>
+      <% } %>
+
+      <form action="<%= action %>" method="post" onsubmit="return validateBook()" novalidate>
+        <div class="form-group">
+          <label for="isbn">ISBN</label>
+          <input type="text" name="isbn" id="isbn"
+                 value="<%= book ? (book.ISBN || book.isbn || '') : '' %>"
+                 placeholder="10 位或 13 位数字">
+        </div>
+
+        <div class="form-group">
+          <label for="title">书名</label>
+          <input type="text" name="title" id="title"
+                 value="<%= book ? (book.Title || book.title || '') : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="publisher">出版社</label>
+          <input type="text" name="publisher" id="publisher"
+                 value="<%= book ? (book.Publisher || book.publisher || '') : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="price">价格</label>
+          <input type="number" step="0.01" min="0" name="price" id="price"
+                 value="<%= book ? (book.Price !== undefined ? book.Price : book.price) : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="description">介绍</label>
+          <textarea name="description" id="description" rows="5"><%= book ? (book.Description || book.description || '') : '' %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">保存</button>
+        <a href="/books" class="btn">取消</a>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

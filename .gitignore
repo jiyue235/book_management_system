@@ -1,0 +1,7 @@
+node_modules/
+*.log
+
+# 环境变量文件（含凭据，禁止提交）
+.env
+.env.*
+!.env.example

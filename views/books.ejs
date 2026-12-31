@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>书籍列表 - 书籍管理系统</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/front.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <strong>书籍管理系统</strong>
+      <span class="stat">当前在线：<%= onlineCount %></span>
+      <span class="stat">累计登录：<%= totalLogin %></span>
+    </div>
+    <div>
+      <% if (user) { %>
+        <span>欢迎，<%= user.username %></span>
+        <a class="btn btn-sm" href="/logout">退出</a>
+      <% } else { %>
+        <a class="btn btn-sm btn-primary" href="/login">登录</a>
+      <% } %>
+    </div>
+  </header>
+
+  <main class="container">
+    <% if (message) { %>
+      <p class="notice"><%= message %></p>
+    <% } %>
+
+    <form class="search" action="/books" method="get">
+      <input type="text" name="q" value="<%= keyword %>"
+             placeholder="按 ISBN、书名、出版社或介绍查询">
+      <button type="submit" class="btn btn-primary">查询</button>
+      <a href="/books" class="btn">重置</a>
+    </form>
+
+    <% if (user) { %>
+      <section class="panel">
+        <div class="panel-title">
+          <h3>书籍管理</h3>
+          <a href="/books/create" class="btn btn-primary">新增书籍</a>
+        </div>
+
+        <form action="/books/createBatch" method="post">
+          <label for="batch">批量新增（每行格式：ISBN,书名,出版社,价格,介绍）</label>
+          <textarea id="batch" name="batch" rows="4"
+            placeholder="9787111111111,Java Web 入门,人民邮电出版社,59.8,基础教材"></textarea>
+          <button type="submit" class="btn btn-primary">批量新增</button>
+        </form>
+      </section>
+    <% } %>
+
+    <!-- 批量删除表单单独存在，表格里的复选框通过 form 属性关联 -->
+    <form id="batchForm" action="/books/deleteBatch" method="post"></form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <% if (user) { %><th>选择</th><% } %>
+            <th>ID</th>
+            <th>ISBN</th>
+            <th>书名</th>
+            <th>出版社</th>
+            <th>价格</th>
+            <th>介绍</th>
+            <th>发布者</th>
+            <% if (user) { %><th>操作</th><% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% books.forEach(function(book) { %>
+            <tr>
+              <% if (user) { %>
+                <td><input type="checkbox" name="ids" value="<%= book.BookId %>" form="batchForm"></td>
+              <% } %>
+              <td><%= book.BookId %></td>
+              <td><%= book.ISBN %></td>
+              <td><%= book.Title %></td>
+              <td><%= book.Publisher %></td>
+              <td>￥<%= Number(book.Price).toFixed(2) %></td>
+              <td class="desc"><%= book.Description || '' %></td>
+              <td><%= book.PublisherName || '-' %></td>
+              <% if (user) { %>
+                <td class="actions">
+                  <a href="/books/edit/<%= book.BookId %>">编辑</a>
+                  <form action="/books/delete/<%= book.BookId %>" method="post"
+                        onsubmit="return confirm('确定删除这本书吗？')">
+                    <button type="submit" class="link danger">删除</button>
+                  </form>
+                </td>
+              <% } %>
+            </tr>
+          <% }) %>
+
+          <% if (!books.length) { %>
+            <tr>
+              <td colspan="<%= user ? 9 : 7 %>" class="empty">暂无书籍</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (user) { %>
+      <button type="button" class="btn btn-danger" onclick="batchDelete()">批量删除</button>
+    <% } %>
+  </main>
+</body>
+</html>
